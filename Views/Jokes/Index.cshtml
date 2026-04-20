@@ -1,0 +1,157 @@
+﻿@model IEnumerable<JokesWebApplication.Models.Joke>
+
+@{
+    ViewData["Title"] = "All Jokes";
+}
+
+<style>
+    .jokes-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 20px;
+        padding: 40px;
+        margin-bottom: 40px;
+    }
+
+    .joke-card {
+        transition: all 0.3s ease;
+        border: none;
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+        .joke-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+
+    .like-btn {
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+        .like-btn:hover {
+            transform: scale(1.2);
+        }
+
+    .like-animation {
+        animation: pulse 0.5s ease;
+    }
+
+    @@keyframes pulse {
+        0% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.3);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    .category-badge {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        color: white;
+    }
+</style>
+
+<div class="container">
+    <div class="jokes-header text-white text-center">
+        <h1 class="display-4">
+            <i class="fas fa-laugh-squint me-3"></i>
+            All Jokes
+        </h1>
+        <p class="lead">Browse through our collection of hilarious jokes</p>
+        <a href="/Jokes/Create" class="btn btn-light btn-lg mt-3">
+            <i class="fas fa-plus-circle me-2"></i> Add Your Joke
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-laugh-beam fa-5x text-muted mb-3"></i>
+            <h3>No jokes yet!</h3>
+            <p class="text-muted">Be the first to add a joke to our collection.</p>
+            <a href="/Jokes/Create" class="btn btn-primary">Add Your First Joke</a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var joke in Model)
+            {
+                <div class="col-md-6 mb-4">
+                    <div class="card joke-card shadow-sm">
+                        <div class="card-body">
+                            <!-- Category Badge - Using placeholder since Category might not exist -->
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="category-badge">
+                                    <i class="fas fa-tag me-1"></i> Joke
+                                </span>
+                                <span class="text-muted small">
+                                    <i class="fas fa-calendar-alt me-1"></i>
+                                    @DateTime.Now.ToString("MMM dd, yyyy")
+                                </span>
+                            </div>
+
+                            <h5 class="card-title">@joke.JokeQuestion</h5>
+                            <p class="card-text text-muted">@joke.JokeAnswer</p>
+
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="like-btn me-2" onclick="likeJoke(@joke.Id, this)">
+                                        <i class="fas fa-heart text-danger"></i>
+                                    </div>
+                                    <span id="likes-@joke.Id" class="fw-bold me-3">0</span>
+
+                                    <i class="fas fa-user-circle text-primary me-1"></i>
+                                    <small class="text-muted">Anonymous</small>
+                                </div>
+
+                                <div>
+                                    <a href="/Jokes/Details/@joke.Id" class="btn btn-sm btn-outline-primary">
+                                        Read More <i class="fas fa-arrow-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<script>
+    function likeJoke(id, element) {
+        fetch('/Jokes/Like?id=' + id, { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    var likesSpan = document.getElementById('likes-' + id);
+                    likesSpan.innerText = data.likes;
+
+                    // Add animation
+                    element.classList.add('like-animation');
+                    setTimeout(function() {
+                        element.classList.remove('like-animation');
+                    }, 500);
+                }
+            })
+            .catch(error => console.error('Error:', error));
+    }
+</script>
